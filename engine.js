@@ -80,6 +80,7 @@ Game.prototype.towerAt = function (c, r) {
   return null;
 };
 Game.prototype.canBuild = function (c, r) {
+  if (c < 1 || c > AZ.COLS - 2 || r < 1 || r > AZ.ROWS - 2) return false;   /* مش على الحرف */
   if (c < 0 || c >= AZ.COLS || r < 0 || r >= AZ.ROWS) return false;
   if (this.map.path.cellSet[c + ',' + r]) return false;
   if (this.towerAt(c, r)) return false;
@@ -179,6 +180,7 @@ Game.prototype.heroById = function (id) {
 };
 Game.prototype.freeSpot = function (x, y) {
   var c = Math.floor(x / AZ.TILE), r = Math.floor(y / AZ.TILE);
+  if (c < 1 || c > AZ.COLS - 2 || r < 1 || r > AZ.ROWS - 2) return false;   /* البطل لازم يبقى جوه الساحة */
   if (c < 0 || c >= AZ.COLS || r < 0 || r >= AZ.ROWS) return false;
   if (this.map.path.cellSet[c + ',' + r]) return false;
   if (this.towerAt(c, r)) return false;
