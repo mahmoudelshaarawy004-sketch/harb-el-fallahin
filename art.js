@@ -27,12 +27,14 @@ AZ.ART = ART;
   ART.THEMES = THEMES;
 
   /* ================= أرضية المرحلة ================= */
-  ART.terrain = function (map) {
-    return cache('ter:' + map.def.id, function () {
+  ART.terrain = function (map, path, ver) {
+    var P0 = path || map.path, v = ver || 0;
+    if (map._ter && map._terV === v && map._terP === P0) return map._ter;
+    var out = (function () {
       var th = THEMES[map.theme] || THEMES.day;
       var cv = C(W, H), g = cv.getContext('2d');
       var rnd = AZ.rng(map.seed * 31 + 7), i, x, y;
-      var n = map.path.nodes;
+      var n = P0.nodes;
 
       /* ---------- أرضية ---------- */
       R(g, 0, 0, W, H, th.gnd);
@@ -151,7 +153,9 @@ AZ.ART = ART;
       g.fillStyle = grd; g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = 'source-over';
       return cv;
-    });
+    })();
+    map._ter = out; map._terV = v; map._terP = P0;
+    return out;
   };
 
   /* ================= الديكور ================= */
