@@ -704,9 +704,9 @@ AZ.ART = ART;
 
       /* ---------- الأبطال الأربعة ---------- */
       var ids = ['khaled', 'mazen', 'mohamed', 'sha3rawy'];   /* من الشمال لليمين */
-      var sp = ART.hero('sha3rawy', 0);
+      var sp = ART.heroPortrait('sha3rawy');
       var hw = sp.width, hh2 = sp.height;
-      var step = Math.max(9, hw - 6);            /* تراكب بسيط: كتف ورا كتف */
+      var step = Math.max(9, hw - 4);            /* تراكب بسيط: كتف ورا كتف */
       var total = hw + (ids.length - 1) * step;
       var x0 = Math.round((w - total) / 2);
       var feet = hor + Math.round((h - hor) * 0.22);
@@ -723,7 +723,7 @@ AZ.ART = ART;
         g.globalAlpha = 0.26; g.fillStyle = '#3a1f2a';
         g.beginPath(); g.ellipse(xh + hw / 2, yh + hh2 + 1, hw * 0.52, 2.4, 0, 0, 7); g.fill();
         g.globalAlpha = 1;
-        g.drawImage(ART.hero(ids[hi2], 0), xh, yh);
+        g.drawImage(ART.heroPortrait(ids[hi2]), xh, yh);
       }
       /* مقدمة داكنة متدرجة (بدون خط حاد) */
       var fg = g.createLinearGradient(0, feet - h * 0.04, 0, feet + (h - feet) * 0.55);
