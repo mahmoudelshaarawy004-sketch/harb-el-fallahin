@@ -1,8 +1,8 @@
 /* حرب الفلاحين — أوفلاين */
-const CACHE = 'harb-fallahin-v1';
+const CACHE = 'harb-fallahin-v2';
 const ASSETS = ['./', './index.html', './styles.css', './manifest.webmanifest',
-  './data.js', './art.js', './engine.js', './ui.js',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+  './data.js', './art.js', './sprites.js', './audio.js', './engine.js', './render.js', './ui.js', './play.js', './main.js',
+  './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)
