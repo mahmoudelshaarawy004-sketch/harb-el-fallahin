@@ -38,6 +38,9 @@ function Game(opts) {
   this.power = {bolt:0, freeze:0, falcon:0};
   this.falcon = null;
   this.endlessMul = 1;
+  this.path = AZ.pathFromCells(this.map.path.cells);
+  this.pathVer = 0;
+  this.buildMsg = '';
   this.flags = {boss:false};
 }
 
@@ -56,7 +59,7 @@ Game.prototype.mods = function () {
 };
 
 /* ---------------- مساعدات ---------------- */
-Game.prototype.pos = function (t) { return AZ.pointAt(this.map.path, t); };
+Game.prototype.pos = function (t) { return AZ.pointAt(this.path, t); };
 
 Game.prototype.addText = function (x, y, txt, col) {
   if (this.headless) return;
@@ -82,7 +85,6 @@ Game.prototype.towerAt = function (c, r) {
 Game.prototype.canBuild = function (c, r) {
   if (c < 1 || c > AZ.COLS - 2 || r < 1 || r > AZ.ROWS - 2) return false;   /* مش على الحرف */
   if (c < 0 || c >= AZ.COLS || r < 0 || r >= AZ.ROWS) return false;
-  if (this.map.path.cellSet[c + ',' + r]) return false;
   if (this.towerAt(c, r)) return false;
   for (var i = 0; i < this.map.props.length; i++) {
     if (this.map.props[i].c === c && this.map.props[i].r === r) return false;
@@ -102,10 +104,56 @@ Game.prototype.build = function (type, c, r) {
     spent:cost, anim:0, hitT:0, soldiers:[], respawn:0
   };
   this.towers.push(tw);
+  if (!this.repath()) {
+    this.towers.splice(this.towers.indexOf(tw), 1);
+    this.gold += cost;
+    this.buildMsg = 'كده الطريق هيتقفل — سيب ممر للأعداء';
+    return null;
+  }
+  this.buildMsg = '';
   if (type === 'barracks') this.fillBarracks(tw);
   SFX.place();
   return tw;
 };
+
+/* إعادة حساب المسار بعد أي بناء أو بيع */
+Game.prototype.repath = function (restore) {
+  var blocked = {}, i, onCur = false, onDesigned = false;
+  for (i = 0; i < this.towers.length; i++) {
+    var k = this.towers[i].c + ',' + this.towers[i].r;
+    blocked[k] = 1;
+    if (this.path.cellSet[k]) onCur = true;
+    if (this.map.path.cellSet[k]) onDesigned = true;
+  }
+  /* المسار الحالي سليم: مانلمسش حاجة (والبيع بيرجّع الطريق الأصلي لو فاضي) */
+  if (!onCur) {
+    if (restore && !onDesigned && this.path !== this.map.path) {
+      this.path = this.map.path;
+      this.pathVer++;
+      this._reproject();
+    }
+    return true;
+  }
+  var cells = AZ.astarCells(this.map, blocked);
+  if (!cells) return false;
+  if (!AZ.noPockets(this.map, blocked)) return false;
+  var np = AZ.pathFromCells(cells);
+  if (np.cells.length === this.path.cells.length && Math.abs(np.total - this.path.total) < 0.5) return true;
+  this.path = np;
+  this.pathVer++;
+  this._reproject();
+  return true;
+};
+
+/* كل عدو ماشي يلاقي مكانه على المسار الجديد */
+Game.prototype._reproject = function () {
+  for (var i = 0; i < this.enemies.length; i++) {
+    var e = this.enemies[i];
+    if (e.dead) continue;
+    e.t = Math.max(0, Math.min(this.path.total - 1, AZ.projectOnPath(this.path, e.x, e.y)));
+  }
+};
+
 Game.prototype.upCost = function (tw) {
   if (tw.lvl >= 2) return 0;
   return Math.round(tw.def.costs[tw.lvl + 1] * this.U.cheap);
@@ -126,14 +174,15 @@ Game.prototype.sell = function (tw) {
   var i = this.towers.indexOf(tw);
   if (i >= 0) this.towers.splice(i, 1);
   this.soldiers = this.soldiers.filter(function (s) { return s.tower !== tw; });
+  this.repath(true);      /* مكان فاضي تاني: الطريق بيرجع زي ما كان */
   SFX.sell();
 };
 
 /* ---------------- الثكنة ---------------- */
 Game.prototype.rallyPoint = function (tw) {
   var best = null, bd = 1e9;
-  for (var i = 0; i < this.map.path.nodes.length; i++) {
-    var n = this.map.path.nodes[i];
+  for (var i = 0; i < this.path.nodes.length; i++) {
+    var n = this.path.nodes[i];
     var d = Math.abs(n.x - tw.x) + Math.abs(n.y - tw.y);
     if (d < bd) { bd = d; best = n; }
   }
@@ -182,7 +231,7 @@ Game.prototype.freeSpot = function (x, y) {
   var c = Math.floor(x / AZ.TILE), r = Math.floor(y / AZ.TILE);
   if (c < 1 || c > AZ.COLS - 2 || r < 1 || r > AZ.ROWS - 2) return false;   /* البطل لازم يبقى جوه الساحة */
   if (c < 0 || c >= AZ.COLS || r < 0 || r >= AZ.ROWS) return false;
-  if (this.map.path.cellSet[c + ',' + r]) return false;
+  if (this.path.cellSet[c + ',' + r]) return false;
   if (this.towerAt(c, r)) return false;
   for (var i = 0; i < this.heroes.length; i++) {
     if (Math.abs(this.heroes[i].x - x) < 14 && Math.abs(this.heroes[i].y - y) < 14) return false;
@@ -192,7 +241,7 @@ Game.prototype.freeSpot = function (x, y) {
 
 /* ---------------- المصايد ---------------- */
 Game.prototype.canTrap = function (c, r) {
-  if (!this.map.path.cellSet[c + ',' + r]) return false;
+  if (!this.path.cellSet[c + ',' + r]) return false;
   for (var i = 0; i < this.traps.length; i++) {
     if (this.traps[i].c === c && this.traps[i].r === r) return false;
   }
@@ -484,7 +533,7 @@ Game.prototype.updateEnemies = function (dt) {
     e.x = p.x; e.y = p.y;
     e.anim += dt * (e.blocked ? 3 : (sp > 0 ? 4.5 : 0));
 
-    if (e.t >= this.map.path.total) {
+    if (e.t >= this.path.total) {
       this.lives -= e.lives;
       e.dead = true; e.died = 1;
       SFX.hurt();
@@ -977,10 +1026,20 @@ AZ.simulate = function (levelN, opts) {
   var dt = 1 / 30, guard = 0;
   var buildOrder = ['archer','archer','mage','barracks','bomb','archer','mage','bomb','archer','barracks','mage','bomb','archer','mage'];
   var built = 0;
-  var spots = g.map.spots.map(function (sp) {
+  var deadSpot = {};
+  function tryBuild(tp) {
+    for (var i2 = 0; i2 < spots.length; i2++) {
+      var sp = spots[i2], kk = sp.c + ',' + sp.r;
+      if (deadSpot[kk] || !g.canBuild(sp.c, sp.r)) continue;
+      if (g.build(tp, sp.c, sp.r)) return true;
+      deadSpot[kk] = 1;
+    }
+    return false;
+  }
+  var spots = g.map.spots.filter(function (sp) { return !g.path.cellSet[sp.c + ',' + sp.r]; }).map(function (sp) {
     var cover = 0;
-    for (var i = 0; i < g.map.path.nodes.length; i++) {
-      var n = g.map.path.nodes[i];
+    for (var i = 0; i < g.path.nodes.length; i++) {
+      var n = g.path.nodes[i];
       if (Math.hypot(n.x - sp.x, n.y - sp.y) < 62) cover++;
     }
     sp.cover = cover;
@@ -996,11 +1055,7 @@ AZ.simulate = function (levelN, opts) {
         acted = false;
         if (built < 4) {
           var t0 = buildOrder[built];
-          if (g.gold >= g.towerCost(t0)) {
-            for (var i = 0; i < spots.length; i++) {
-              if (g.canBuild(spots[i].c, spots[i].r)) { g.build(t0, spots[i].c, spots[i].r); built++; acted = true; break; }
-            }
-          }
+          if (g.gold >= g.towerCost(t0) && tryBuild(t0)) { built++; acted = true; }
         } else {
           var best = null, bestC = 1e9;
           for (var j = 0; j < g.towers.length; j++) {
@@ -1009,10 +1064,7 @@ AZ.simulate = function (levelN, opts) {
           }
           if (best) { g.upgrade(best); acted = true; }
           else if (built < buildOrder.length && g.gold >= g.towerCost(buildOrder[built]) * 1.2) {
-            var t1 = buildOrder[built];
-            for (var k = 0; k < spots.length; k++) {
-              if (g.canBuild(spots[k].c, spots[k].r)) { g.build(t1, spots[k].c, spots[k].r); built++; acted = true; break; }
-            }
+            if (tryBuild(buildOrder[built])) { built++; acted = true; }
           }
         }
         for (var hi = 0; hi < heroList.length; hi++) {
@@ -1022,7 +1074,7 @@ AZ.simulate = function (levelN, opts) {
           }
         }
         if (trapsOut < 2 && g.gold > 420) {
-          var mid = g.map.path.nodes[Math.floor(g.map.path.nodes.length * 0.45)];
+          var mid = g.path.nodes[Math.floor(g.path.nodes.length * 0.45)];
           if (g.placeTrap(trapsOut ? 'spikes' : 'tar', mid.c, mid.r)) { trapsOut++; acted = true; }
         }
       }
