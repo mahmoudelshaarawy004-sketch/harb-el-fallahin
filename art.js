@@ -600,10 +600,14 @@ AZ.ART = ART;
         g.drawImage(hs, 40 / 2 - hs.width / 2, 40 - hs.height + 2);
       } else if (key.indexOf('enemy_') === 0) {
         var es = ART.enemy(key.slice(6), 0);
-        g.drawImage(es, 20 - es.width, 40 - es.height + 2, es.width * 1.6, es.height * 1.6);
+        var sc = Math.min(34 / es.width, 36 / es.height);
+        var ew = es.width * sc, eh = es.height * sc;
+        g.drawImage(es, Math.round((40 - ew) / 2), Math.round(38 - eh), Math.round(ew), Math.round(eh));
       } else if (key.indexOf('boss_') === 0) {
         var bs = ART.boss(key.slice(5), 0);
-        g.drawImage(bs, 20 - bs.width * 0.8, 40 - bs.height * 1.3, bs.width * 1.6, bs.height * 1.6);
+        var bsc = Math.min(36 / bs.width, 36 / bs.height);
+        var bw = bs.width * bsc, bh = bs.height * bsc;
+        g.drawImage(bs, Math.round((40 - bw) / 2), Math.round(38 - bh), Math.round(bw), Math.round(bh));
       } else if (AZ.UPGRADES.some(function (u) { return u.key === key; })) {
         upIcon(g, key);
       }
