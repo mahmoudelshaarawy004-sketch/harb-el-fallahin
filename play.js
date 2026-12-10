@@ -307,7 +307,7 @@ var PLAY = {};
       t.innerHTML = '<div class="u1">' + u.name + '</div><div class="u2">' + u.desc + '</div>';
       var lv = document.createElement('div');
       lv.className = 'ul';
-      lv.textContent = AZ.ar((AZ.SAVE.ups[u.key] || 0) + 1) + '/' + AZ.ar(u.max);
+      lv.textContent = 'الترقية ' + AZ.ar((AZ.SAVE.ups[u.key] || 0) + 1) + ' من ' + AZ.ar(u.max);
       b.appendChild(cv); b.appendChild(t); b.appendChild(lv);
       b.onclick = function () {
         AZ.SAVE.ups[u.key] = (AZ.SAVE.ups[u.key] || 0) + 1;
