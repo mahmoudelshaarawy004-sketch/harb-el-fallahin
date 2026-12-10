@@ -1,5 +1,5 @@
 /* حرب الفلاحين — أوفلاين */
-const CACHE = 'harb-fallahin-v5';
+const CACHE = 'harb-fallahin-v6';
 const ASSETS = ['./', './index.html', './styles.css', './manifest.webmanifest',
   './data.js', './art.js', './sprites.js', './audio.js', './engine.js', './render.js', './ui.js', './play.js', './main.js',
   './icon-192.png', './icon-512.png'];
