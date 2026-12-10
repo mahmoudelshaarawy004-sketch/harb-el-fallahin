@@ -95,7 +95,8 @@
     this.buf = ART.C(W, H);
     this.bg = this.buf.getContext('2d');
     this.game = game;
-    this.terrain = ART.terrain(game.map);
+    this.terrain = ART.terrain(game.map, game.path, game.pathVer);
+    this._tv = game.pathVer;
     this.K = 1;
     this.sel = null;
     this.ghost = null;
