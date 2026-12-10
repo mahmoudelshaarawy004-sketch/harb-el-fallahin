@@ -193,7 +193,7 @@ AZ.LEVEL_NAMES = [
 ];
 
 AZ.LEVEL_TIP = {
-  1:'عيّارين بيمشوا على الطريق. ابني برج سهام على حرف الطريق وشوف شغله.',
+  1:'عيّارين بيمشوا على الطريق. جرّب تحط برج سهام على الطريق نفسه — الأعداء هيلفّوا حواليه.',
   2:'الشقي بيجري بسرعة. برجين أحسن من واحد.',
   3:'المدرّع درعه تخين على السهام. برج الساحر بيضرب فيه من غير درع.',
   4:'الغراب بيطير. الأبراج اللي على الأرض بتمسكه عادي، بس هو سريع.',
@@ -269,6 +269,119 @@ AZ.distToPath = function (path, x, y) {
 };
 
 /* ---------- بناء الخريطة (مسار + أماكن + ديكور) ---------- */
+/* ---------- مسار متغير: الأبراج بتقفل البلاطات والأعداء بتدوّر ---------- */
+AZ.pathFromCells = function (cells) {
+  var nodes = [], seen = {}, total = 0, i;
+  for (i = 0; i < cells.length; i++) {
+    var k = cells[i].c + ',' + cells[i].r;
+    if (seen[k]) continue;
+    seen[k] = 1;
+    nodes.push({x: cells[i].c * AZ.TILE + AZ.TILE / 2, y: cells[i].r * AZ.TILE + AZ.TILE / 2, c: cells[i].c, r: cells[i].r});
+  }
+  for (i = 0; i < nodes.length; i++) {
+    if (i) total += Math.abs(nodes[i].x - nodes[i - 1].x) + Math.abs(nodes[i].y - nodes[i - 1].y);
+    nodes[i].d = total;
+  }
+  return {cells: cells, nodes: nodes, total: total, cellSet: seen};
+};
+
+AZ.astarCells = function (map, blocked) {
+  var COLS = AZ.COLS, ROWS = AZ.ROWS, band = map.band, cells = map.path.cells, i;
+  var inside = function (c, r) { return c >= 0 && c < COLS && r >= 0 && r < ROWS; };
+  /* أول وآخر بلاطة جوه الخريطة (البداية والنهاية بره الحواف) */
+  var si = -1, ei = -1;
+  for (i = 0; i < cells.length; i++) { if (inside(cells[i].c, cells[i].r)) { if (si < 0) si = i; ei = i; } }
+  if (si < 0) return null;
+  var sc = cells[si].c, sr = cells[si].r, ec = cells[ei].c, er = cells[ei].r;
+  var key = function (c, r) { return c + ',' + r; };
+  var gsc = {}, prev = {}, open = [{c: sc, r: sr}], guard = 0;
+  gsc[key(sc, sr)] = 0;
+  var D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  var done = false;
+  while (open.length && guard++ < 20000) {
+    var bi = 0, bf = 1e9;
+    for (i = 0; i < open.length; i++) {
+      var f = gsc[key(open[i].c, open[i].r)] + Math.abs(open[i].c - ec) + Math.abs(open[i].r - er);
+      if (f < bf) { bf = f; bi = i; }
+    }
+    var cur = open.splice(bi, 1)[0];
+    if (cur.c === ec && cur.r === er) { done = true; break; }
+    for (var d = 0; d < 4; d++) {
+      var nc = cur.c + D[d][0], nr = cur.r + D[d][1];
+      if (!inside(nc, nr)) continue;
+      var k = key(nc, nr);
+      if (!band[k]) continue;                      /* المشي جوه ممر الطريق بس */
+      if (blocked[k] && !(nc === ec && nr === er)) continue;
+      var stepCost = map.path.cellSet[k] ? 1 : 60;  /* يفضل يمشي على الطريق الأصلي — اللفة لازم تكون أرخص */
+      var ng = gsc[key(cur.c, cur.r)] + stepCost;
+      if (gsc[k] !== undefined && ng >= gsc[k]) continue;
+      gsc[k] = ng; prev[k] = cur;
+      open.push({c: nc, r: nr});
+    }
+  }
+  if (!done) return null;
+  var mid = [], node = {c: ec, r: er}, guard2 = 0;
+  while (node && guard2++ < 4000) {
+    mid.unshift({c: node.c, r: node.r});
+    node = prev[key(node.c, node.r)];
+  }
+  /* نرجّع البداية والنهاية اللي بره الحواف زي ما كانت */
+  var out = cells.slice(0, si).concat(mid, cells.slice(ei + 1));
+  return out;
+};
+
+/* مفيش جيب مقفول: أي جزء من الطريق لازم يفضل موصول بالبداية والنهاية */
+AZ.noPockets = function (map, blocked) {
+  var COLS = AZ.COLS, ROWS = AZ.ROWS, band = map.band;
+  var D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function flood(c0, r0) {
+    var seen = {}, st = [[c0, r0]];
+    seen[c0 + ',' + r0] = 1;
+    while (st.length) {
+      var n = st.pop();
+      for (var d = 0; d < 4; d++) {
+        var nc = n[0] + D[d][0], nr = n[1] + D[d][1];
+        if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+        var k = nc + ',' + nr;
+        if (seen[k] || blocked[k] || !band[k]) continue;
+        seen[k] = 1; st.push([nc, nr]);
+      }
+    }
+    return seen;
+  }
+  var cells = map.path.cells, i, si = null, ei = null;
+  for (i = 0; i < cells.length; i++) {
+    if (cells[i].c >= 0 && cells[i].c < COLS && cells[i].r >= 0 && cells[i].r < ROWS) {
+      if (!si) si = cells[i]; ei = cells[i];
+    }
+  }
+  if (!si) return false;
+  var fromS = flood(si.c, si.r), fromE = flood(ei.c, ei.r);
+  for (i = 0; i < cells.length; i++) {
+    var c = cells[i].c, r = cells[i].r;
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) continue;
+    var k2 = c + ',' + r;
+    if (blocked[k2]) continue;
+    if (!fromS[k2] || !fromE[k2]) return false;
+  }
+  return true;
+};
+
+/* أقرب نقطة على المسار (عشان الأعداء اللي ماشية تلاقي مكانها بعد التغيير) */
+AZ.projectOnPath = function (path, x, y) {
+  var n = path.nodes, best = 1e9, bestD = 0, i;
+  for (i = 1; i < n.length; i++) {
+    var ax = n[i - 1].x, ay = n[i - 1].y, bx = n[i].x, by = n[i].y;
+    var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    var t = len2 ? ((x - ax) * dx + (y - ay) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    var px = ax + dx * t, py = ay + dy * t;
+    var dd = (px - x) * (px - x) + (py - y) * (py - y);
+    if (dd < best) { best = dd; bestD = n[i - 1].d + (n[i].d - n[i - 1].d) * t; }
+  }
+  return bestD;
+};
+
 AZ.buildMap = function (def) {
   var path = AZ.buildPath(def.pts);
   var rnd = AZ.rng(def.seed);
@@ -291,6 +404,11 @@ AZ.buildMap = function (def) {
     spots.push({c: +p[0], r: +p[1], x: +p[0]*AZ.TILE + AZ.TILE/2, y: +p[1]*AZ.TILE + AZ.TILE/2});
   }
 
+  /* ممر المشي: بلاطات الطريق + البلاطات الملاصقة لها (مكان الأبراج) */
+  var band = {};
+  for (key in path.cellSet) band[key] = 1;
+  for (i = 0; i < spots.length; i++) band[spots[i].c + ',' + spots[i].r] = 1;
+
   /* ديكور على البلاطات البعيدة عن الطريق */
   var kinds = ['palm','palm','house','field','hay','bush','rock','palm','field','house'];
   var tries = 0;
@@ -311,7 +429,7 @@ AZ.buildMap = function (def) {
   }
   props.sort(function (a, b) { return a.y - b.y; });
 
-  return {def:def, path:path, spots:spots, props:props, theme:def.theme, seed:def.seed,
+  return {def:def, path:path, spots:spots, props:props, band:band, theme:def.theme, seed:def.seed,
           entry: AZ.pointAt(path, 0), exit: AZ.pointAt(path, path.total)};
 };
 
