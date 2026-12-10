@@ -40,7 +40,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .btn.sm{font-size:14px;padding:9px 12px;min-height:0}
 .btn[disabled]{filter:grayscale(.8) brightness(.6);pointer-events:none}
 .icon-btn{
-  width:40px;height:40px;border:3px solid var(--ink);border-radius:2px;
+  width:44px;height:44px;border:3px solid var(--ink);border-radius:2px;
   background:linear-gradient(180deg,#4a3a5e,#332545);color:var(--cream);
   font-size:22px;line-height:1;cursor:pointer;box-shadow:0 3px 0 #000;
 }
