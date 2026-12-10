@@ -286,8 +286,13 @@
         R(g, cx - 1, b.hy + 6, 3, 1, P.ink3);
       } else if (id === 'mohamed') {
         var b2 = body(g, {cx:cx, cw:8, lh:6, cloth:P.blu2, cloth2:P.blu, cloth3:P.blu3, skin:P.sk1, skin2:P.sk2, pants:P.ink2, boot:P.ink}, walk, B);
-        R(g, cx - 3, b2.hy - 1, 7, 2, P.ink3);       /* شعر */
-        R(g, cx - 3, b2.hy - 2, 7, 1, P.ink2);
+        /* عمامة خضرا بشريط دهبي */
+        R(g, cx - 4, b2.hy - 3, 9, 3, P.tel3);
+        R(g, cx - 4, b2.hy - 3, 9, 1, P.tel2);
+        R(g, cx - 5, b2.hy - 1, 11, 2, P.tel3);
+        R(g, cx - 5, b2.hy - 1, 11, 1, P.tel);
+        R(g, cx - 4, b2.hy - 2, 9, 1, P.gold2);
+        R(g, cx - 4, b2.hy, 9, 1, P.ink3);
         R(g, cx - 1, b2.hy + 2, 1, 1, P.ink); R(g, cx + 2, b2.hy + 2, 1, 1, P.ink);
         R(g, cx - 2, b2.hy + 3, 5, 1, P.sk2);
         R(g, cx - 2, b2.hy + 4, 5, 1, P.cream2);     /* سيجارة */
@@ -302,8 +307,11 @@
         R(g, cx + 6, b2.ty + 8 + sw, 3, 1, P.gold2);
       } else if (id === 'mazen') {
         var b3 = body(g, {cx:cx, cw:9, lh:6, cloth:P.org, cloth2:P.org2, cloth3:P.org3, skin:P.sk2, skin2:P.sk3, pants:P.blu, boot:P.ink2}, walk, B);
-        R(g, cx - 3, b3.hy - 2, 7, 3, P.ink2);       /* شعر */
-        R(g, cx - 3, b3.hy - 2, 7, 1, P.ink3);
+        /* كاب أزرق */
+        R(g, cx - 3, b3.hy - 3, 7, 3, P.blu2);
+        R(g, cx - 3, b3.hy - 3, 7, 1, P.blu);
+        R(g, cx + 3, b3.hy - 1, 3, 1, P.blu3);
+        R(g, cx - 2, b3.hy, 5, 1, P.ink3);
         R(g, cx - 1, b3.hy + 2, 1, 1, P.ink); R(g, cx + 2, b3.hy + 2, 1, 1, P.ink);
         R(g, cx - 1, b3.hy + 4, 4, 1, P.cream2);     /* ضحكة */
         R(g, cx - 5, b3.ty + 1, 1, 5, P.sk2);        /* دراع الموبايل */
