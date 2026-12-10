@@ -132,7 +132,7 @@ var PLAY = {};
       if (PLAY.pick.kind === 'tower') {
         var tw = g.build(PLAY.pick.id, c, r);
         if (tw) { clearPick(); PLAY.hud(); return; }
-        SFX.error(); UI.toast(g.gold < g.towerCost(PLAY.pick.id) ? 'الذهب مش كفاية' : 'المكان ده مش فاضي');
+        SFX.error(); UI.toast(g.gold < g.towerCost(PLAY.pick.id) ? 'الذهب مش كفاية' : (g.buildMsg || 'المكان ده مش فاضي'));
         return;
       }
       if (PLAY.pick.kind === 'hero') {
@@ -307,7 +307,7 @@ var PLAY = {};
       t.innerHTML = '<div class="u1">' + u.name + '</div><div class="u2">' + u.desc + '</div>';
       var lv = document.createElement('div');
       lv.className = 'ul';
-      lv.textContent = 'الترقية ' + AZ.ar((AZ.SAVE.ups[u.key] || 0) + 1) + ' من ' + AZ.ar(u.max);
+      lv.textContent = AZ.ar(AZ.SAVE.ups[u.key] || 0) + ' من ' + AZ.ar(u.max);
       b.appendChild(cv); b.appendChild(t); b.appendChild(lv);
       b.onclick = function () {
         AZ.SAVE.ups[u.key] = (AZ.SAVE.ups[u.key] || 0) + 1;
