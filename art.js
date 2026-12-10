@@ -712,7 +712,7 @@ AZ.ART = ART;
       var feet = hor + Math.round((h - hor) * 0.22);
       /* هالة دافية ورا الأبطال */
       var grd = g.createRadialGradient(w / 2, feet - hh2 * 0.4, 2, w / 2, feet - hh2 * 0.4, Math.max(w * 0.5, hh2));
-      grd.addColorStop(0, 'rgba(255,214,140,.20)');
+      grd.addColorStop(0, 'rgba(255,214,140,.14)');
       grd.addColorStop(1, 'rgba(255,214,140,0)');
       g.fillStyle = grd;
       g.fillRect(0, Math.max(0, feet - hh2 * 1.6), w, hh2 * 2.2);
@@ -725,8 +725,12 @@ AZ.ART = ART;
         g.globalAlpha = 1;
         g.drawImage(ART.hero(ids[hi2], 0), xh, yh);
       }
-      /* مقدمة داكنة */
-      R(g, 0, feet + Math.round(h * 0.02), w, h, 'rgba(40,22,40,.35)');
+      /* مقدمة داكنة متدرجة (بدون خط حاد) */
+      var fg = g.createLinearGradient(0, feet - h * 0.04, 0, feet + (h - feet) * 0.55);
+      fg.addColorStop(0, 'rgba(40,22,40,0)');
+      fg.addColorStop(1, 'rgba(40,22,40,.30)');
+      g.fillStyle = fg;
+      g.fillRect(0, feet - h * 0.04, w, h - feet + h * 0.04);
       return cv;
     });
   };
