@@ -253,15 +253,15 @@
       var walk = (f === 2 || f === 3) ? 0 : f;
       if (id === 'sha3rawy') {
         var walk2 = (f === 2 || f === 3) ? 0 : f;
-        var b = body(g, {cx:cx, cw:11, lh:5, cloth:P.white, cloth2:P.cream, cloth3:P.cream2, skin:P.sk3, skin2:P.sk4, pants:P.cream2}, walk2, B);
+        var b = body(g, {cx:cx, cw:11, lh:5, cloth:P.tel2, cloth2:P.tel3, cloth3:P.tel, skin:P.sk3, skin2:P.sk4, pants:P.cream2}, walk2, B);
         /* سديري غامق فوق الجلابية */
-        R(g, cx - 5, b.ty, 4, 6, P.tel3); R(g, cx + 1, b.ty, 4, 6, P.tel3);
-        R(g, cx - 5, b.ty, 4, 1, P.tel2); R(g, cx + 1, b.ty, 4, 1, P.tel2);
-        R(g, cx - 1, b.ty, 2, 6, P.white);
-        R(g, cx - 5, b.ty + 4, 4, 1, P.tel); R(g, cx + 1, b.ty + 4, 4, 1, P.tel);
+        R(g, cx - 5, b.ty, 4, 6, P.cream); R(g, cx + 1, b.ty, 4, 6, P.cream);
+        R(g, cx - 5, b.ty, 4, 1, P.white); R(g, cx + 1, b.ty, 4, 1, P.white);
+        R(g, cx - 1, b.ty, 2, 6, P.tel3);
+        R(g, cx - 5, b.ty + 4, 4, 1, P.cream2); R(g, cx + 1, b.ty + 4, 4, 1, P.cream2);
         /* دراعين */
-        R(g, cx - 7, b.ty, 2, 5, P.white); R(g, cx + 5, b.ty, 2, 5, P.white);
-        R(g, cx - 7, b.ty, 2, 1, P.cream); R(g, cx + 5, b.ty, 2, 1, P.cream);
+        R(g, cx - 7, b.ty, 2, 5, P.tel2); R(g, cx + 5, b.ty, 2, 5, P.tel2);
+        R(g, cx - 7, b.ty, 2, 1, P.tel3); R(g, cx + 5, b.ty, 2, 1, P.tel3);
         R(g, cx - 7, b.ty + 4, 2, 3, P.sk3); R(g, cx + 5, b.ty + 4, 2, 3, P.sk3);
         /* عصاية */
         var st = (f >= 2) ? 3 : 0;
