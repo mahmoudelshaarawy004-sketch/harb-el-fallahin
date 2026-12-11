@@ -131,6 +131,11 @@
   View.prototype.draw = function (dt) {
     var g = this.bg, game = this.game;
     g.imageSmoothingEnabled = false;
+    /* لو الطريق اتغيّر (برج اتحط على الطريق أو برج اتباع) نعيد رسم الأرض بالمسار الجديد */
+    if (game.pathVer !== this._tv) {
+      this.terrain = ART.terrain(game.map, game.path, game.pathVer);
+      this._tv = game.pathVer;
+    }
     g.drawImage(this.terrain, 0, 0);
 
     /* المصايد */
