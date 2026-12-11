@@ -82,9 +82,14 @@ Game.prototype.towerAt = function (c, r) {
   }
   return null;
 };
+Game.prototype.onRoad = function (c, r) {
+  var k = c + ',' + r;
+  return !!(this.path.cellSet[k] || this.map.path.cellSet[k]);
+};
 Game.prototype.canBuild = function (c, r) {
   if (c < 1 || c > AZ.COLS - 2 || r < 1 || r > AZ.ROWS - 2) return false;   /* مش على الحرف */
   if (c < 0 || c >= AZ.COLS || r < 0 || r >= AZ.ROWS) return false;
+  if (this.onRoad(c, r)) return false;          /* الأبراج على الأرض جنب الطريق بس */
   if (this.towerAt(c, r)) return false;
   for (var i = 0; i < this.map.props.length; i++) {
     if (this.map.props[i].c === c && this.map.props[i].r === r) return false;
@@ -93,6 +98,11 @@ Game.prototype.canBuild = function (c, r) {
 };
 Game.prototype.towerCost = function (type) { return AZ.TOWERS[type].costs[0]; };
 Game.prototype.build = function (type, c, r) {
+  this.buildMsg = '';
+  if (this.onRoad(c, r)) {
+    this.buildMsg = 'مش ينفع تبني على الطريق — ابنِ جنب الطريق';
+    return null;
+  }
   if (!this.canBuild(c, r)) return null;
   var cost = this.towerCost(type);
   if (this.gold < cost) return null;
