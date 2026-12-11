@@ -130,14 +130,9 @@ var PLAY = {};
     var c = Math.floor(p.x / AZ.TILE), r = Math.floor(p.y / AZ.TILE);
     if (PLAY.pick) {
       if (PLAY.pick.kind === 'tower') {
-        var pv = g.pathVer;
         var tw = g.build(PLAY.pick.id, c, r);
-        if (tw) {
-          clearPick(); PLAY.hud();
-          if (g.pathVer !== pv) UI.toast('الطريق اتلفّ حوالين البرج');
-          return;
-        }
-        SFX.error(); UI.toast(g.gold < g.towerCost(PLAY.pick.id) ? 'الذهب مش كفاية' : (g.buildMsg || 'المكان ده مش فاضي'));
+        if (tw) { clearPick(); PLAY.hud(); return; }
+        SFX.error(); UI.toast(g.buildMsg || (g.gold < g.towerCost(PLAY.pick.id) ? 'الذهب مش كفاية' : 'المكان ده مش فاضي'));
         return;
       }
       if (PLAY.pick.kind === 'hero') {
@@ -202,12 +197,10 @@ var PLAY = {};
   };
   $('tp-sell').onclick = function () {
     if (!PLAY.sel) return;
-    var pv = PLAY.game.pathVer;
     PLAY.game.sell(PLAY.sel);
     PLAY.sel = null; PLAY.view.sel = null;
     $('tower-panel').classList.add('hidden');
     PLAY.hud();
-    if (PLAY.game.pathVer !== pv) UI.toast('الطريق رجع زي الأول');
   };
   $('tp-close').onclick = function () {
     PLAY.sel = null; PLAY.view.sel = null;
